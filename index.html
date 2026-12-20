@@ -202,8 +202,50 @@
             cursor: pointer;
             display: flex;
             align-items: center;
+            gap: 0;
+            transition: color 0.3s, gap 0.25s ease;
+        }
+
+        .top-navbar.scrolled .brand-title {
             gap: 8px;
-            transition: color 0.3s;
+        }
+
+        .brand-logo-scroll {
+            height: 38px;
+            width: auto;
+            max-width: 0;
+            opacity: 0;
+            transform: scale(0.75);
+            object-fit: contain;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.12));
+            transition: opacity 0.25s ease, transform 0.25s ease, max-width 0.25s ease;
+            pointer-events: none;
+        }
+
+        .top-navbar.scrolled .brand-logo-scroll {
+            max-width: 110px;
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        @media (max-width: 768px) {
+            .top-navbar {
+                padding: 10px 14px;
+                gap: 8px;
+            }
+
+            .brand-title {
+                font-size: 1.15rem;
+                white-space: nowrap;
+            }
+
+            .brand-logo-scroll {
+                height: 28px;
+            }
+
+            .top-navbar.scrolled .brand-logo-scroll {
+                max-width: 80px;
+            }
         }
 
         .nav-actions {
@@ -1246,7 +1288,8 @@
             <button class="btn-hamburger" onclick="abrirDrawer()" title="Menu">☰</button>
         </div>
         <div class="brand-title" onclick="mostrarListaLivros()">
-            BEN & NIC
+            <img src="banner.png" alt="Logo BEN & NIC" class="brand-logo-scroll">
+            <span>BEN & NIC</span>
         </div>
         <div class="nav-actions">
             <select id="selectLivroNav" class="select-livro-nav" onchange="selecionarLivroPeloMenu(this.value)">
@@ -1434,13 +1477,33 @@
             }
         }
 
+        function atualizarLogoNavbarScroll() {
+            const navbar = document.querySelector('.top-navbar');
+            const banner = document.querySelector('.topo-criancas-banner');
+            if (!navbar || !banner) return;
+
+            const bannerSaiuDaTela = banner.getBoundingClientRect().bottom <= 10;
+            const mudouEstado = navbar.classList.contains('scrolled') !== bannerSaiuDaTela;
+            navbar.classList.toggle('scrolled', bannerSaiuDaTela);
+
+            if (mudouEstado) {
+                requestAnimationFrame(atualizarOffsetSticky);
+            }
+        }
+
         carregarModoVideoSalvo();
+        window.addEventListener('scroll', atualizarLogoNavbarScroll, { passive: true });
         window.addEventListener('resize', () => {
+            atualizarLogoNavbarScroll();
             atualizarOffsetSticky();
             atualizarAlturaVideoSlot();
             atualizarEstadoScrollVideo();
         });
-        document.addEventListener('DOMContentLoaded', atualizarOffsetSticky);
+        document.addEventListener('DOMContentLoaded', () => {
+            atualizarLogoNavbarScroll();
+            atualizarOffsetSticky();
+        });
+        atualizarLogoNavbarScroll();
         atualizarOffsetSticky();
 
         function compartilharHistoria(titulo, livroId = null, capNum = null) {
