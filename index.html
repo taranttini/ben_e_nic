@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BEN & NIC Músicas Bíblicas</title>
+    <title>Ben & Nic: Bíblica Cantada</title>
     <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-2S3DZBCHWR"></script>
 <script>
@@ -1284,7 +1284,7 @@
 <body>
     <!-- BANNER CENTRALIZADO COM AS CRIANÇAS NO TOPO -->
     <div class="topo-criancas-banner">
-        <img src="banner.png" alt="BEN & NIC" class="imagem-topo-centralizada">
+        <img src="banner.png?v=202612201818" alt="BEN & NIC" class="imagem-topo-centralizada">
     </div>
 
     <nav class="top-navbar">
@@ -1292,7 +1292,7 @@
             <button class="btn-hamburger" onclick="abrirDrawer()" title="Menu">☰</button>
         </div>
         <div class="brand-title" onclick="mostrarListaLivros()">
-            <img src="banner.png" alt="Logo BEN & NIC" class="brand-logo-scroll">
+            <img src="banner.png?v=202612201818" alt="Logo BEN & NIC" class="brand-logo-scroll">
             <span>BEN & NIC</span>
         </div>
         <div class="nav-actions">
@@ -1547,7 +1547,10 @@
         initSqlJs({
             locateFile: file => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/${file}`
         }).then(SQL => {
-            fetch('db.db?v=1')
+            const REVISAO_BANCO = '1'; // Aumente se atualizar o db.db no mesmo dia
+            const hoje = new Date();
+            const versaoDiaria = `${hoje.getFullYear()}${String(hoje.getMonth() + 1).padStart(2, '0')}${String(hoje.getDate()).padStart(2, '0')}-${REVISAO_BANCO}`;
+            fetch(`db.db?v=${versaoDiaria}`)
                 .then(response => {
                     if (!response.ok) throw new Error("Não foi possível encontrar o arquivo db.db!");
                     return response.arrayBuffer();
