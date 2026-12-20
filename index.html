@@ -987,6 +987,38 @@
             to { transform: translateY(0); opacity: 1; }
         }
 
+        .video-titulo-fixado {
+            display: none;
+            margin-top: 8px;
+            padding: 6px 12px;
+            border-radius: 12px;
+            background: var(--text-box-bg);
+            border: 2px solid var(--text-box-border);
+            color: var(--primary-color);
+            font-weight: 700;
+            font-size: 0.95rem;
+            line-height: 1.3;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transition: background 0.4s ease, border-color 0.4s ease, color 0.3s ease;
+        }
+
+        .video-slot.is-stuck .video-titulo-fixado,
+        .youtube-wrapper.flutuante .video-titulo-fixado {
+            display: block;
+        }
+
+        .grid-leitura[data-video-modo="acima"] .video-slot.is-stuck .video-titulo-fixado {
+            text-align: center;
+        }
+
+        .youtube-wrapper.flutuante .video-titulo-fixado {
+            font-size: 0.82rem;
+            padding: 5px 10px;
+            margin-top: 6px;
+        }
+
         /* Botões de Ação / Posição do Vídeo */
         .acoes-video-container {
             display: flex;
@@ -1564,7 +1596,16 @@
             if (!grid || !slot) return;
             // Mantém a altura reservada enquanto o vídeo está flutuando para evitar salto na lista de capítulos
             if (slot.classList.contains('esta-flutuando')) return;
-            const altura = Math.ceil(slot.getBoundingClientRect().height);
+            // Desconta a faixa do título visível apenas quando fixado, evitando salto ao rolar
+            const tituloFixado = slot.querySelector('.video-titulo-fixado');
+            let alturaTitulo = 0;
+            if (tituloFixado && slot.classList.contains('is-stuck')) {
+                const estiloTitulo = getComputedStyle(tituloFixado);
+                alturaTitulo = Math.ceil(
+                    tituloFixado.getBoundingClientRect().height + (parseFloat(estiloTitulo.marginTop) || 0)
+                );
+            }
+            const altura = Math.ceil(slot.getBoundingClientRect().height) - alturaTitulo;
             if (altura > 0) {
                 grid.style.setProperty('--video-slot-h', `${altura}px`);
             }
@@ -1720,6 +1761,11 @@
             const idAnterior = indiceAtual > 0 ? capitulosDoLivro[indiceAtual - 1].id : null;
             const idProximo = indiceAtual < capitulosDoLivro.length - 1 ? capitulosDoLivro[indiceAtual + 1].id : null;
 
+            const tituloEscapado = escapeHtml(m.titulo);
+            const tituloDestaque = highlightText(m.titulo, termoBuscaAtual);
+            const conteudoDestaque = highlightText(m.conteudo, termoBuscaAtual);
+            const tituloEscapadoSeguro = tituloEscapado.replace(/'/g, "\\'");
+
             let widgetYoutube = "";
             const ytId = obterIdYoutube(m.url);
             const classeSemVideo = ytId ? "" : "sem-video";
@@ -1735,6 +1781,7 @@
                             <div class="youtube-container">
                                 <iframe src="https://www.youtube.com/embed/${ytId}" title="Vídeo do YouTube" allowfullscreen></iframe>
                             </div>
+                            <div class="video-titulo-fixado" title="${tituloEscapado}">${tituloEscapado}</div>
                             <div class="acoes-video-container" role="group" aria-label="Posição do vídeo">
                                 <button type="button" class="btn-acao-video" data-modo-btn="acima" onclick="definirModoVideo('acima')" title="Fixar vídeo no meio, acima da música">⬆ Acima</button>
                                 <button type="button" class="btn-acao-video" data-modo-btn="lateral" onclick="definirModoVideo('lateral')" title="Fixar vídeo na direita, sobre os outros capítulos">➡ Direita</button>
@@ -1755,10 +1802,6 @@
                     </button>
                 `;
             });
-
-            const tituloDestaque = highlightText(m.titulo, termoBuscaAtual);
-            const conteudoDestaque = highlightText(m.conteudo, termoBuscaAtual);
-            const tituloEscapadoSeguro = escapeHtml(m.titulo).replace(/'/g, "\\'");
 
             let html = `
                 <div class="barra-top-acoes">
